@@ -52,7 +52,13 @@ Under the list write **Not walked**: each area of the diff that has no step, one
 
 ## 2. First reply
 
-Show the list, "Not walked", and the last verdict of `review-panel` when its ledger for this pull request exists (`standing_verdict` and `last_round` in that skill's `plan`; `skip: false` means the change moved since). Then wait for `next`.
+Show the list and "Not walked". Then run `pair-review.py panel` and follow its line:
+
+- **A round and a verdict**: show them, and say so when the change moved since.
+- **No round has run**: recommend running `review-panel` before going on. A bug it finds can force a refactor or change the size of the pull request. The navigator decides.
+- **Not installed**: say nothing about the panel, here and in the later steps.
+
+Then wait for `next`.
 
 The count of steps is the first finding of the review, so count honestly. A pull request settles one issue or one feature, and a list over the limit usually means it covers more than one concern. List every choice as its own step, whatever the count: never merge two choices, or move one to "Not walked", to fit.
 
@@ -102,4 +108,4 @@ Update the list when the decision adds or removes a choice. Restart at the first
 
 ## 6. End
 
-When every step is done and no question is open, show the status table with the state of the pull request: head commit, CI, last review verdict. Ask whether to post the decisions. On yes, post one comment on the pull request: each decision with one line of reasoning, and nothing of the chat. Merging is the navigator's.
+When every step is done and no question is open, show the status table with the state of the pull request: head commit, CI, the line of `panel`. Ask whether to post the decisions. On yes, post one comment on the pull request: each decision with one line of reasoning, and nothing of the chat. Merging is the navigator's.

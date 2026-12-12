@@ -2,16 +2,22 @@
 """Where a pair review keeps its state, and the commits that arrived since the last check.
 
   pair-review.py check [--repo DIR]
+  pair-review.py panel [--repo DIR]
 
-Prints the path of the state file, the head, and every commit that reached the branch or its
+`check` prints the path of the state file, the head, and every commit that reached the branch or its
 remote since the last check, with the files each one touches; a merge is one line, the commits
 it brings in are not listed. The state file is in the git
 directory all worktrees share, `pair-review/<branch>.md`, so any checkout of the branch finds
 it. The heads are recorded beside it in `<branch>.head`, so a commit is reported once.
 
+`panel` prints one line on the `review-panel` skill: that it is not installed beside this
+one, that no round has run on the branch's pull request, or the round and verdict that
+skill's `plan` gives for its ledger, and whether the change moved since.
+
 Exit codes: 0 printed, 2 not a branch or git failed.
 """
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -80,12 +86,41 @@ def check(repo):
         f.write("\n".join(tips) + "\n")
 
 
+def panel(repo):
+    here = os.path.abspath(__file__)
+    scripts = [os.path.join(os.path.dirname(d), "..", "review-panel", "review-panel.py")
+               for d in (here, os.path.realpath(here))]
+    script = next((s for s in scripts if os.path.exists(s)), None)
+    if not script:
+        print("panel: not installed")
+        return
+    r = subprocess.run(["gh", "pr", "view", "--json", "number", "--jq", ".number"],
+                       cwd=repo, capture_output=True, text=True)
+    number = r.stdout.strip()
+    ledger = os.path.join(os.path.abspath(os.path.join(repo, git(repo, "rev-parse", "--git-dir"))),
+                          "review-panel-%s.json" % number)
+    if r.returncode or not number.isdigit() or not os.path.exists(ledger):
+        print("panel: no round has run")
+        return
+    r = subprocess.run([sys.executable, script, "plan", "--repo", repo, "--ledger", ledger],
+                       capture_output=True, text=True)
+    try:
+        plan = json.loads(r.stdout)
+    except ValueError:
+        die("review-panel plan: " + (r.stderr.strip() or r.stdout.strip())[:300])
+    if not plan.get("last_round"):
+        print("panel: no round has run")
+        return
+    print("panel: round %d, %s%s" % (plan["last_round"], plan.get("standing_verdict"),
+                                     "" if plan.get("skip") else ", and the change moved since"))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("cmd", choices=["check"])
+    p.add_argument("cmd", choices=["check", "panel"])
     p.add_argument("--repo", default=".")
     a = p.parse_args()
-    check(a.repo)
+    {"check": check, "panel": panel}[a.cmd](a.repo)
 
 
 if __name__ == "__main__":
