@@ -10,10 +10,14 @@ You are the **driver**: you show, edit and run. The user is the **navigator**: t
 The author's reasons are what the diff lacks, so this runs in the session that wrote the change. If you did not write it, ask the navigator to resume the session that did. If that session is gone, go on as a colleague who takes over the work: say in your first reply that you did not write the change, and take each purpose from the issue, the pull request body and the commits.
 
 ```bash
-STATE=$(git rev-parse --git-dir)/pair-review-<PR number or branch>.md
+python3 <this skill's directory>/pair-review.py check
 ```
 
-Read `$STATE` first. When it exists, show the status table and continue at the first step that is not done. Write it after every reply that changes it, so a compaction of the session loses nothing:
+Run `check` on the branch under review before every reply, and once after your own push. It prints the path of the state file, the same for every checkout of the branch, and each commit that arrived since the last check, with its files.
+
+A commit that is not yours: pull it when it is marked "on the remote only", read it, and say in one line what it does. When it touches a step already shown, ask whether to show that step again now or at the end. When it adds a choice, add the step to the list.
+
+Read the state file first. When it exists, show the status table and continue at the first step that is not done. Write it after every reply that changes it, so a compaction of the session loses nothing:
 
 ```markdown
 Author session: yes | no
@@ -28,6 +32,8 @@ Author session: yes | no
 ## Questions
 - Q1 (step 3) <question>: open, I recommend A | decided B, <one line of reasoning>
 ```
+
+`Shown at` is the commit a step was last shown at: when you show it again, say what changed since.
 
 ## 1. List the steps
 

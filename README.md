@@ -113,7 +113,7 @@ skills/
   review-panel/SKILL.md, review-panel.py, pi-session.ts, reviewers/*.md
   agent-readiness/SKILL.md, agent-readiness.py
   compact-adrs/SKILL.md, compact-adrs.py
-  pair-review/SKILL.md
+  pair-review/SKILL.md, pair-review.py
 skills.json                 my global skill set
 bin/funkode-skills.mjs      install / check for skills.json
 ```
