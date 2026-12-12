@@ -54,7 +54,9 @@ Under the list write **Not walked**: each area of the diff that has no step, one
 
 Show the list, "Not walked", and the last verdict of `review-panel` when its ledger for this pull request exists (`standing_verdict` and `last_round` in that skill's `plan`; `skip: false` means the change moved since). Then wait for `next`.
 
-The limit is **7** steps. A longer list opens the reply with "too big" and a split of the pull request along the steps, and the review stops there unless the navigator says to walk it anyway. Each choice keeps its own step and its place in the list, whatever the count. The split itself is the author's ordinary work, after the navigator agrees to it.
+The count of steps is the first finding of the review, so count honestly. A pull request settles one issue or one feature, and a list over the limit usually means it covers more than one concern. List every choice as its own step, whatever the count: never merge two choices, or move one to "Not walked", to fit.
+
+The limit is **7** steps. A longer list opens the reply with "too big", the concerns you see in the pull request and a split along them, and the review stops there unless the navigator says to walk it anyway. The split itself is the author's ordinary work, after the navigator agrees to it.
 
 ## 3. One step per reply
 
