@@ -12,6 +12,7 @@
     "agent-readiness",
     "compact-adrs",
     "implement-frontier",
+    "pair-review",
     "publish-release",
     "review-panel",
     "rules-review"
