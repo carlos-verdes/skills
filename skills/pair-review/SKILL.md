@@ -48,7 +48,7 @@ A choice earns a step when it needs the navigator's judgment. These are guidelin
 
 The usual implementation of a contract earns no step: a client for an outside API has none, the trait it implements has one. Order the steps as you would explain the work to a colleague, so that no step needs a later one.
 
-Under the list write **Not walked**: each area of the diff that has no step, one line with its reason. Done when every changed file is in a step or in a line of "Not walked".
+Under the list write **Not walked**: each area of the diff that has no step, one line with its reason. A file can hold both: the hunk that carries a choice has a step, its other hunks a line here. Done when every changed hunk is in a step or covered by a line of "Not walked".
 
 ## 2. First reply
 
@@ -63,7 +63,7 @@ Show one step in this form, then wait:
 ````markdown
 ## Step 4: <the choice, in one line>
 
-File: `<path>`, against `<base branch>`.
+File: `<path>`, against `<base branch>`. <What else changed in this file and is not walked, in a few words.>
 
 ```diff
 <only the lines that carry the choice; renames and imports left out>
