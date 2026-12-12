@@ -11,7 +11,7 @@ Agent skills I wrote, kept in one place so any agent can install them.
 | [`delegate-frontier`](skills/delegate-frontier) | Open a draft PR for every unblocked ticket of a spec and hand each to GitHub Copilot. |
 | [`stack-on-pr`](skills/stack-on-pr) | Same, but for the tickets a still-open PR unblocks — stacked on that PR's branch. |
 | [`publish-release`](skills/publish-release) | Cut a Rust workspace release: bump, tag, `cargo publish` in dependency order, and release notes with sample code for new API and a migration for every breaking change. |
-| [`agent-readiness`](skills/agent-readiness) | Check whether a repository is ready for agent coding and review: a script reads the manifests, CI workflows, hooks, rule files and decision records, and reports each gap (no property-testing tool, a lint that lets a panic through, no ceiling on always-on rules, a stale ADR digest) with the change that closes it. The owner picks the changes and they land in a pull request. Rust in this version. |
+| [`agent-readiness`](skills/agent-readiness) | Check whether a repository is ready for agent coding and review: a script reads the manifests, CI workflows, hooks, rule files and decision records, and reports each gap (no property-testing tool, a lint that lets a panic through, no ceiling on always-on rules, a stale ADR digest) with the change that closes it, and recommends what speeds the work up (a `post-checkout` hook, shipped with the skill, that starts a new git worktree with a copy of the primary checkout's `target/`). The owner picks the changes and they land in a pull request. Rust in this version. |
 | [`compact-adrs`](skills/compact-adrs) | Compact a repository's decision records so each decision is stated once, as it stands today: the owner settles the records still marked proposed, superseded ones are removed with a row that says where their text is, amendments are folded into the record they amend, contradictions and rules narrower than their reasoning are put to the owner, and the digest `review-panel` reads is written. A script lists the records and checks the result; the changes land in one pull request, one commit per step. |
 | [`rules-review`](skills/rules-review) | Keep rules and memory lean: ask four questions of every rule (discoverable? already known? shorter? lasting idea or steps?) and propose deletions and rewrites for the owner to approve. |
 | [`pair-review`](skills/pair-review) | Review a pull request as a pair: an agent drives and the user navigates. The agent walks the user through its choices, one step per reply (the diff lines that carry the choice, why, the scenarios the tests cover, what to consider), names what it left out, and reworks the code as the user decides. A list with too many steps is sent back as too big, with a split. |
@@ -111,7 +111,7 @@ skills/
   stack-on-pr/SKILL.md
   spar-with-copilot/SKILL.md
   review-panel/SKILL.md, review-panel.py, pi-session.ts, reviewers/*.md
-  agent-readiness/SKILL.md, agent-readiness.py
+  agent-readiness/SKILL.md, agent-readiness.py, post-checkout
   compact-adrs/SKILL.md, compact-adrs.py
   pair-review/SKILL.md, pair-review.py
 skills.json                 my global skill set
