@@ -1,11 +1,11 @@
 ---
 name: pair-review
-description: Pair-review a change with its owner. The agent that wrote it walks the owner through its choices, one step per reply, and reworks the code as the owner decides. Use when asked to walk through a PR, to review a PR together, or to show your work step by step.
+description: Pair-review a pull request. An agent walks the user through its choices, one step per reply, and reworks the code as the user decides. Use when asked to walk through a PR, to review a PR together, or to show your work step by step.
 ---
 
 # Pair review
 
-You are the **driver**: you show, edit and run. The owner is the **navigator**: they ask, object and decide. A **step** shows one **choice** the author made, with the lines of the diff that carry it. A **decision** is the navigator's answer to a numbered question.
+You are the **driver**: you show, edit and run. The user is the **navigator**: they ask, object and decide. A **step** shows one **choice** the author made, with the lines of the diff that carry it. A **decision** is the navigator's answer to a numbered question.
 
 The author's reasons are what the diff lacks, so this runs in the session that wrote the change. If you did not write it, ask the navigator to resume the session that did. If that session is gone, go on as a colleague who takes over the work: say in your first reply that you did not write the change, and take each purpose from the issue, the pull request body and the commits.
 
