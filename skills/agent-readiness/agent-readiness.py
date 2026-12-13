@@ -6,7 +6,8 @@
 Prints the facts as JSON, one per check. `status` is `ok`, `gap`, `note` (a recommendation
 the repository cannot be required to follow) or `n/a`. `evidence` is where the status was
 read: `file:line: text`. `by: search` marks a status decided by a search for words, which
-a file can satisfy or miss by its wording. `fix` is the change that closes a gap.
+a file can satisfy or miss by its wording. `fix` is the change that closes a gap, or that a
+note recommends.
 
 `--measure` runs the linter with the missing lints on its command line and counts what
 they flag today in library and binary code. It builds the code and changes no file.
@@ -22,6 +23,7 @@ import fnmatch
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -37,7 +39,10 @@ MANIFESTS = {"Cargo.toml": "rust", "package.json": "javascript or typescript",
              "pyproject.toml": "python", "pom.xml": "java", "build.gradle": "java",
              "build.gradle.kts": "kotlin", "go.mod": "go"}
 CHECKED = ["rust"]
-HOOKS = r"(^|/)(\.githooks|\.husky|hooks)/(pre-commit|pre-push)$|^\.pre-commit-config\.yaml$|^\.?lefthook\.ya?ml$"
+HOOK_FOLDERS = r"(^|/)(\.githooks|\.husky|hooks)/"
+HOOKS = HOOK_FOLDERS + r"(pre-commit|pre-push)$|^\.pre-commit-config\.yaml$|^\.?lefthook\.ya?ml$"
+WORKTREE_HOOK = HOOK_FOLDERS + r"post-checkout$"
+SEEDING_HOOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "post-checkout")
 RUNNERS = {"make": ["Makefile", "makefile", "GNUmakefile"], "just": ["justfile", "Justfile", ".justfile"]}
 REST = r"(?:[^\n\\]|\\\n|\\.)*"  # the rest of a shell command, across line continuations
 # Where a command starts, so that a name inside a message or a pattern is not taken for a call.
@@ -512,6 +517,45 @@ def measure(repo, manifests, missing):
     return out
 
 
+def check_warm_worktree(repo, hook_files):
+    """Whether a new git worktree starts with the primary checkout's `target/`."""
+    own = [p for p in files(repo) if re.search(WORKTREE_HOOK, p)]
+    chunks = reach(repo, own)
+    copies, target = ran(chunks, r"\bcp\s+-"), ran(chunks, r"/target\b")
+    if copies and target:
+        return fact("warm-worktree", "ok", copies[:1] + target[:1], searched=searched(chunks))
+    folder = next((os.path.dirname(p) for p in hook_files if os.path.dirname(p)), None)
+    hook = own[0] if own else (folder or ".githooks") + "/post-checkout"
+    if own:
+        change = "add what %s does: copying over it would drop what it runs today" % SEEDING_HOOK
+        runs = None
+    else:
+        change = "mkdir -p %s && cp %s %s && chmod +x %s" % (
+            os.path.dirname(hook), shlex.quote(SEEDING_HOOK), hook, hook)
+        if hook_files and not folder:
+            runs = ("%s: run it at post-checkout with git's first argument; core.hooksPath stays "
+                    "unset, or that tool's hooks stop running" % hook_files[0])
+        elif folder and os.path.basename(folder) == ".husky":
+            runs = "husky, once installed"
+        else:
+            runs = "once per clone: git config core.hooksPath %s%s" % (
+                os.path.dirname(hook), ", as the other hooks there already require" if folder else "")
+    return fact(
+        "warm-worktree", "note",
+        ["%s: does not copy target/" % p for p in own] or [
+            "no post-checkout hook in a hooks folder: the first build in a new worktree is cold"],
+        searched=searched(chunks),
+        fix={hook: change,
+             "what runs it": runs,
+             "the primary checkout": "keep it built: its target/ is the one copied",
+             "why this shape": "each worktree keeps its own target/, copied on write with its "
+                               "modification times; one shared through CARGO_TARGET_DIR or a symlink "
+                               "gives stale artifacts and builds that wait on each other's lock",
+             "not covered": "a worktree Claude Code creates itself (`claude --worktree`, subagent "
+                            "isolation) does not run git's post-checkout: it needs a Claude Code "
+                            "WorktreeCreate hook"})
+
+
 def check_rust(repo, ci, hooks, hook_files, want_measure):
     manifests = cargo(repo)
     deps = dependencies(manifests)
@@ -585,6 +629,7 @@ def check_rust(repo, ci, hooks, hook_files, want_measure):
         "a committed pre-push hook (or one target that the hook and CI both call) running: "
         + "; ".join(re.sub(r"^\S+: (?:- )?(?:run: )?", "", gate[name][0][0]) for name in only_ci or
                     [n for n in gate if gate[n][0]])))
+    out.append(check_warm_worktree(repo, hook_files))
     return out
 
 
